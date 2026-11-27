@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimeWise | Make Your Time Count</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111326;color:white;font-family:Arial,sans-serif;padding:25px}
+main{max-width:750px;margin:auto}
+h1{font-size:38px;color:#bca7ff}
+.sub{color:#aaa}
+.card{background:#20223d;padding:20px;border-radius:18px;margin:18px 0}
+input,button{padding:13px;border:0;border-radius:10px;font-size:15px}
+input{background:#343653;color:white;width:100%;margin:7px 0}
+button{background:#a78bfa;color:#171329;font-weight:bold;cursor:pointer;margin:5px}
+.task{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #444}
+.done{text-decoration:line-through;color:#aaa}
+</style>
+</head>
+<body>
+<main>
+<h1>TimeWise ✨</h1>
+<p class="sub">Make Your Time Count.</p>
+<div class="card">
+<h2>Your Daily Planner</h2>
+<input id="task" placeholder="What do you need to do?">
+<input id="time" placeholder="Time (e.g. 5:00 PM)">
+<button onclick="addTask()">+ Add Task</button>
+</div>
+<div class="card">
+<h2>Today's Tasks</h2>
+<div id="tasks"></div>
+<p id="progress">0% completed</p>
+</div>
+<div class="card">
+<h2>Daily Motivation 🌟</h2>
+<p id="quote">Small steps create big achievements!</p>
+<button onclick="newQuote()">New Motivation</button>
+</div>
+</main>
+<script>
+let tasks=JSON.parse(localStorage.getItem("tw_tasks")||"[]");
+function save(){localStorage.setItem("tw_tasks",JSON.stringify(tasks));render();}
+function addTask(){
+let name=document.getElementById("task").value.trim();
+let time=document.getElementById("time").value.trim();
+if(!name)return alert("Enter a task first!");
+tasks.push({name,time,done:false});
+document.getElementById("task").value="";
+document.getElementById("time").value="";
+save();
+}
+function toggle(i){tasks[i].done=!tasks[i].done;save();}
+function removeTask(i){tasks.splice(i,1);save();}
+function render(){
+let el=document.getElementById("tasks");
+el.innerHTML="";
+tasks.forEach((t,i)=>{
+let div=document.createElement("div");
+div.className="task";
+let span=document.createElement("span");
+span.className=t.done?"done":"";
+span.textContent=(t.time?t.time+" — ":"")+t.name;
+let actions=document.createElement("span");
+let check=document.createElement("button");
+check.textContent=t.done?"Undo":"Done";
+check.onclick=()=>toggle(i);
+let del=document.createElement("button");
+del.textContent="Delete";
+del.onclick=()=>removeTask(i);
+actions.append(check,del);
+div.append(span,actions);
+el.append(div);
+});
+let count=tasks.filter(t=>t.done).length;
+document.getElementById("progress").textContent=
+(tasks.length?Math.round(count/tasks.length*100):0)+"% completed";
+}
+function newQuote(){
+let q=["Focus on progress, not perfection!","One task at a time.","Your future self will thank you!","Make today count!"];
+document.getElementById("quote").textContent=q[Math.floor(Math.random()*q.length)];
+}
+render();
+</script>
+</body>
+</html>
